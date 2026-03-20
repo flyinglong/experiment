@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>获取专属报酬链接</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700;900&family=DM+Mono:wght@400;500&display=swap');
+
+  :root {
+    --red: #C0392B; --gold: #F1C40F; --dark-red: #922B21;
+    --cream: #FDF6E3; --ink: #2C1810;
+    --shadow: rgba(44,24,16,0.2); --muted: rgba(44,24,16,0.5);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--cream);
+    font-family: 'Noto Serif SC', serif;
+    color: var(--ink);
+    min-height: 100dvh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 2rem 1rem;
+    position: relative;
+  }
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      radial-gradient(ellipse at 20% 10%, rgba(192,57,43,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 90%, rgba(241,196,15,0.08) 0%, transparent 50%);
+    pointer-events: none;
+  }
+
+  .card {
+    position: relative; z-index: 1;
+    width: 100%; max-width: 420px;
+    background: white;
+    border: 2px solid rgba(192,57,43,0.18);
+    border-radius: 10px;
+    padding: clamp(1.8rem, 5vw, 2.4rem) clamp(1.4rem, 5vw, 2rem);
+    box-shadow: 0 8px 32px var(--shadow);
+  }
+
+  .card-eyebrow { display: none; }
+  .card-title {
+    font-size: clamp(1.1rem, 4vw, 1.35rem);
+    font-weight: 900; letter-spacing: 0.12em;
+    margin-bottom: 0.5rem;
+    text-align: center;
+  }
+  .card-sub {
+    font-size: 0.78rem; color: var(--muted);
+    line-height: 1.75; margin-bottom: 1.6rem;
+    text-align: center;
+  }
+
+  .field-label {
+    display: block; font-size: 0.72rem;
+    color: var(--muted); margin-bottom: 0.4rem;
+    letter-spacing: 0.04em;
+  }
+  .field-input {
+    width: 100%;
+    border: 1.5px solid rgba(44,24,16,0.2);
+    border-radius: 5px;
+    padding: 0.7rem 0.9rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 1rem; color: var(--ink);
+    background: var(--cream);
+    outline: none; transition: border-color 0.2s;
+    letter-spacing: 0.06em;
+  }
+  .field-input:focus { border-color: var(--red); }
+  .field-input.err   { border-color: var(--red); box-shadow: 0 0 0 2px rgba(192,57,43,0.12); }
+
+  .field-err {
+    font-size: 0.72rem; color: var(--red);
+    margin-top: 0.3rem; display: none;
+  }
+  .field-err.show { display: block; }
+
+  .query-btn {
+    width: 100%; margin-top: 1.1rem;
+    padding: 0.85rem;
+    background: var(--red); color: var(--cream);
+    border: none; border-radius: 5px;
+    font-family: 'Noto Serif SC', serif;
+    font-size: 0.95rem; font-weight: 700;
+    letter-spacing: 0.18em; cursor: pointer;
+    box-shadow: 0 4px 0 var(--dark-red), 0 6px 14px var(--shadow);
+    transition: all 0.15s;
+  }
+  .query-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 var(--dark-red), 0 8px 18px var(--shadow);
+  }
+  .query-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: 0 4px 0 var(--dark-red); }
+
+  /* ── Result ── */
+  .result-section { display: none; margin-top: 1.4rem; }
+  .result-section.show { display: block; animation: fadeUp 0.35s ease; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+
+  .divider {
+    height: 1px; margin: 1.4rem 0;
+    background: linear-gradient(90deg, transparent, rgba(192,57,43,0.2), transparent);
+  }
+
+  .result-label {
+    font-size: 0.7rem; color: var(--muted);
+    letter-spacing: 0.1em; text-transform: uppercase;
+    margin-bottom: 0.5rem;
+    font-family: 'DM Mono', monospace;
+  }
+  .result-greeting {
+    font-size: 0.9rem; font-weight: 700;
+    margin-bottom: 1rem; letter-spacing: 0.05em;
+  }
+
+  .link-box {
+    background: rgba(192,57,43,0.05);
+    border: 1.5px solid rgba(192,57,43,0.2);
+    border-radius: 6px;
+    padding: 0.75rem 0.9rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem; color: var(--ink);
+    word-break: break-all; line-height: 1.7;
+    margin-bottom: 0.8rem;
+  }
+
+  .go-btn {
+    display: block; width: 100%;
+    padding: 0.82rem;
+    background: var(--red); color: var(--cream);
+    border: none; border-radius: 5px;
+    font-family: 'Noto Serif SC', serif;
+    font-size: 0.92rem; font-weight: 700;
+    letter-spacing: 0.18em; cursor: pointer;
+    box-shadow: 0 4px 0 var(--dark-red), 0 6px 14px var(--shadow);
+    transition: all 0.15s; text-decoration: none;
+    text-align: center;
+  }
+  .go-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 var(--dark-red), 0 8px 18px var(--shadow);
+  }
+
+  .already-done {
+    background: rgba(76,175,130,0.08);
+    border: 1.5px solid rgba(76,175,130,0.3);
+    border-radius: 6px; padding: 1rem;
+    font-size: 0.82rem; line-height: 1.8;
+    color: var(--ink);
+  }
+  .already-done strong { color: #1f7a4a; }
+
+  /* ── Spinner ── */
+  .spin {
+    display: inline-block; width: 14px; height: 14px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: white; border-radius: 50%;
+    animation: spin 0.65s linear infinite;
+    vertical-align: middle;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="card-title">获取报酬选择链接</div>
+  <div class="card-sub">
+    请输入您在【参与登记】中填写的手机号，<br>
+    系统将为您显示报酬选择链接。
+  </div>
+
+  <label class="field-label" style="font-size:0.82rem;" for="pid-input">您的手机号</label>
+  <input class="field-input" id="pid-input" type="tel"
+    placeholder=""
+    autocomplete="off" autocorrect="off" autocapitalize="off"
+    onkeydown="if(event.key==='Enter') queryToken()" />
+  <div class="field-err" id="pid-err">未找到该手机号，请确认后重试</div>
+
+  <button class="query-btn" id="query-btn" onclick="queryToken()">查询我的链接</button>
+
+  <!-- Result -->
+  <div class="result-section" id="result-section">
+    <div class="divider"></div>
+
+    <!-- 正常状态：显示链接 -->
+    <div id="result-normal" style="display:none;">
+      <div style="font-size:0.82rem;color:var(--muted);line-height:1.75;margin-bottom:1rem;text-align:center;">
+        以下为您的专属链接，请点击下方按钮，完成报酬选择。
+      </div>
+      <div class="link-box" id="result-link-text">—</div>
+      <a class="go-btn" id="result-link-btn" href="#" target="_blank">
+        前往报酬选择页面 →
+      </a>
+    </div>
+
+    <!-- 已完成状态 -->
+    <div id="result-done" style="display:none;">
+      <div class="already-done">
+        🎉 您已完成报酬选择环节，报酬金额为
+        <strong id="done-amount" style="color:#C0392B;">—</strong> 元。<br>
+        请继续完成问卷，报酬将在审核后统一发放。
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════
+//  ⚙️  配置 — 部署前替换
+// ════════════════════════════════
+const SUPABASE_URL   = 'https://exsywljdqihzpmqydrxu.supabase.co';
+const SUPABASE_ANON  = 'sb_publishable_5qo9ZIGaAG5ajfwrR2OaIg_C0rkaWBT';
+const TOKEN_TABLE    = 'tokens';
+// ════════════════════════════════
+
+async function queryToken() {
+  const pid = document.getElementById('pid-input').value.trim();
+  if (!pid) {
+    document.getElementById('pid-input').classList.add('err');
+    document.getElementById('pid-err').textContent = '请输入您的手机号';
+    document.getElementById('pid-err').classList.add('show');
+    return;
+  }
+
+  // Reset UI
+  document.getElementById('pid-input').classList.remove('err');
+  document.getElementById('pid-err').classList.remove('show');
+  document.getElementById('result-section').classList.remove('show');
+
+  const btn = document.getElementById('query-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span> 查询中…';
+
+  try {
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/${TOKEN_TABLE}?participant_id=eq.${encodeURIComponent(pid)}&select=token,stage,final_amount,reward_page`,
+      {
+        headers: {
+          'apikey':        SUPABASE_ANON,
+          'Authorization': 'Bearer ' + SUPABASE_ANON,
+        }
+      }
+    );
+    const data = await res.json();
+
+    if (!data || data.length === 0) {
+      document.getElementById('pid-input').classList.add('err');
+      document.getElementById('pid-err').textContent = '未找到该手机号，请确认后重试';
+      document.getElementById('pid-err').classList.add('show');
+    } else {
+      const row = data[0];
+      showResult(pid, row);
+    }
+  } catch (e) {
+    document.getElementById('pid-err').textContent = '网络错误，请检查网络后重试';
+    document.getElementById('pid-err').classList.add('show');
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '查询我的链接';
+}
+
+function showResult(pid, row) {
+  const section = document.getElementById('result-section');
+  const normal  = document.getElementById('result-normal');
+  const done    = document.getElementById('result-done');
+
+  section.classList.add('show');
+
+  if (row.stage === 'completed') {
+    normal.style.display = 'none';
+    done.style.display   = 'block';
+    document.getElementById('done-amount').textContent = row.final_amount ?? '—';
+  } else {
+    done.style.display   = 'none';
+    normal.style.display = 'block';
+    const link = `${row.reward_page}?token=${row.token}`;
+    document.getElementById('result-link-text').textContent = link;
+    document.getElementById('result-link-btn').href         = link;
+  }
+}
+</script>
+</body>
+</html>
